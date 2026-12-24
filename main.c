@@ -13,7 +13,64 @@ int main(void)
     int q;
     if (scanf("%d", &q) != 1) return 0;
 
-    /* TODO: insert / delete / find をオープンアドレス法(削除フラグ -2)で処理する */
+    for (int i = 0; i < q; i++) {
+        char cmd[16];
+        int x;
+        if (scanf("%15s %d", cmd, &x) != 2) break;
+
+        int h = x % SIZE;
+
+        if (strcmp(cmd, "insert") == 0) {
+            int first_avail = -1;
+            int exists = 0;
+
+            for (int step = 0; step < SIZE; step++) {
+                int pos = (h + step) % SIZE;
+                if (table[pos] == x) {
+                    exists = 1;
+                    break;
+                }
+                if ((table[pos] == EMPTY || table[pos] == DELETED) && first_avail == -1) {
+                    first_avail = pos;
+                }
+                if (table[pos] == EMPTY) {
+                    break;
+                }
+            }
+
+            if (!exists && first_avail != -1) {
+                table[first_avail] = x;
+            }
+        } else if (strcmp(cmd, "delete") == 0) {
+            for (int step = 0; step < SIZE; step++) {
+                int pos = (h + step) % SIZE;
+                if (table[pos] == x) {
+                    table[pos] = DELETED;
+                    break;
+                }
+                if (table[pos] == EMPTY) {
+                    break;
+                }
+            }
+        } else if (strcmp(cmd, "find") == 0) {
+            int found = 0;
+            for (int step = 0; step < SIZE; step++) {
+                int pos = (h + step) % SIZE;
+                if (table[pos] == x) {
+                    found = 1;
+                    break;
+                }
+                if (table[pos] == EMPTY) {
+                    break;
+                }
+            }
+            if (found) {
+                printf("FOUND\n");
+            } else {
+                printf("NOT_FOUND\n");
+            }
+        }
+    }
 
     return 0;
 }
